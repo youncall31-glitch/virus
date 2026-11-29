@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>바이러스 vs 항체 — 시험판</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#2a1430;overflow:hidden;font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#3A2E25;user-select:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+#hud{flex:none;background:#FBF6EE;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #EADFCF}
+.hrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.bar{flex:1;height:10px;background:#EADFCF;border-radius:5px;overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#2E8B3A;border-radius:5px;transition:width .2s}
+#mem{font-size:11px;color:#6A5A4A;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mem b{color:#C2410C}
+#wrap{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bottom{flex:none;background:#FBF6EE;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid #EADFCF}
+#en{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;margin-bottom:6px}
+#en .cells{flex:1;display:flex;gap:2px}#en .cells i{flex:1;height:9px;border-radius:3px;background:#EADFCF}#en .cells i.on{background:#D9497A}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.card{position:relative;border:1.5px solid #E3D6C2;background:#fff;border-radius:12px;padding:6px 3px 5px;text-align:center;font-size:11px;line-height:1.3}
+.card .ic{font-size:22px;line-height:1.1}.card b{display:block;font-size:13px}.card small{display:block;color:#6A5A4A;font-size:10px}
+.card .beat{display:block;margin-top:2px;font-size:10px;font-weight:800;color:#2E8B3A}
+.card.off{opacity:.45}
+.card .cd{position:absolute;inset:0;border-radius:11px;background:rgba(40,20,60,.55);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center}
+.card.hint{border-color:#E0A040;box-shadow:0 0 0 2px #FFD34A}
+.card .tip{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#FFD34A;color:#3A2E25;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:7px;white-space:nowrap}
+#ov{position:absolute;inset:0;background:rgba(251,246,238,.97);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 18px;overflow:auto;z-index:5;text-align:center}
+#ov h1{font-size:22px;margin:4px 0 6px}#ov p{font-size:13px;line-height:1.6;color:#4A3E35;margin:4px 0}
+#ov .tbl{margin:10px 0;width:100%;max-width:360px;border-collapse:collapse;font-size:12.5px}
+#ov .tbl td{border:1px solid #EADFCF;padding:5px 6px;background:#fff}#ov .tbl td:first-child{font-weight:800}
+#ov button{margin-top:12px;border:0;border-radius:14px;background:#C2410C;color:#fff;font-size:17px;font-weight:900;padding:12px 30px}
+#ov .lv{display:flex;gap:6px;margin-top:8px}#ov .lv button{margin:0;font-size:13px;padding:8px 12px;background:#F3EEE6;color:#3A2E25;border:1px solid #E3D6C2}#ov .lv button.on{background:#FFD34A;border-color:#E0B020}
+#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#3A2E25;color:#fff;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6;white-space:nowrap}
+</style></head><body>
+<div id="app">
+  <div id="hud">
+    <div class="hrow"><span>🥚 부화장</span><div class="bar"><i id="hpBar" style="width:100%"></i></div><span id="hpTxt">1000</span><span id="timeTxt" style="min-width:44px;text-align:right">0:00</span></div>
+    <div class="hrow"><span>🦠 림프 기지</span><span id="baseTxt" style="flex:1">3/3</span><span id="mem">면역 기억: 아직 없음</span></div>
+  </div>
+  <div id="wrap"><canvas id="cv"></canvas><div id="toast"></div><div id="ov"></div></div>
+  <div id="bottom">
+    <div id="en">🧬<div class="cells" id="enCells"></div><span id="enTxt">0/10</span></div>
+    <div id="cards"></div>
+  </div>
+</div>
+<script>
+'use strict';
+/* ================= 시험판: 바이러스 vs 항체 (11/29 D 요청) =================
+   길 하나. 아래 부화장에서 바이러스가 올라가고, 위쪽 림프 기지 3곳에서 항체가 내려온다.
+   상성 고리: 떼 > 큰 항체 > 돌격 > 무리 항체 > 방패 > 빠른 항체 > 떼 (이기는 쪽 피해 ×2)
+   숨기: 큰·무리 항체는 못 봄(빠른 항체만 찾음), 기지에 ×3.
+   면역 기억: 많이 낸 타입을 잡는 항체가 늘어난다. */
+const V = {   // 에너지 1당 체력·공격이 비슷하게: 방패=버팀, 떼=공격, 숨기=기지, 돌격=빠름
+  tank:    { n: '방패', i: '🛡', c: '#4A7FD0', cost: 4, cd: 10, cnt: 1, hp: 640, dps: 10, spd: 26, r: 15, rng: 30 },
+  swarm:   { n: '떼',   i: '🐜', c: '#E08A2A', cost: 3, cd: 7,  cnt: 6, hp: 36,  dps: 5,  spd: 32, r: 6,  rng: 22 },
+  stealth: { n: '숨기', i: '👻', c: '#8A6AD8', cost: 3, cd: 9,  cnt: 2, hp: 70,  dps: 9,  spd: 32, r: 9,  rng: 24 },
+  rush:    { n: '돌격', i: '⚡', c: '#D9443A', cost: 2, cd: 5,  cnt: 3, hp: 40,  dps: 6,  spd: 54, r: 8,  rng: 24 },
+};
+const A = {
+  big:   { n: '큰 항체',  i: '🟣', c: '#7A3FC0', hp: 360, dps: 12, spd: 18, r: 15, rng: 30, hit: 120, cost: 3, cnt: 1 },
+  fast:  { n: '빠른 항체', i: '🔵', c: '#2D8FD8', hp: 70,  dps: 9,  spd: 46, r: 8,  rng: 24, hit: 40,  cost: 2, cnt: 2 },
+  horde: { n: '무리 항체', i: '🟡', c: '#D0A020', hp: 32,  dps: 4,  spd: 28, r: 6,  rng: 20, hit: 15,  cost: 2, cnt: 4 },
+};
+const VT = Object.keys(V), AT = Object.keys(A);
+const V_BEATS = { swarm: 'big', rush: 'horde', tank: 'fast' };          // 바이러스 → 이 항체에 ×2
+const A_BEATS = { big: 'rush', horde: 'tank', fast: 'swarm' };          // 항체 → 이 바이러스에 ×2
+const COUNTER_OF = { big: 'swarm', horde: 'rush', fast: 'tank' };       // 이 항체를 잡는 바이러스
+const MEM_OF = { rush: 'big', tank: 'horde', swarm: 'fast', stealth: 'fast' };   // 이 바이러스를 많이 쓰면 늘어나는 항체
+const K = 2, BASE_K = 3, CFG = { a: 1, bud: 1, base: 1, k: 3, kl: 0.4, mono: 0.8, seek: 2.2 };   // 밸런스 손잡이(봇 조정용)
+const LEVELS = [{ n: '쉬움', a: 0.62 }, { n: '보통', a: 0.75 }, { n: '어려움', a: 0.85 }].map(l => Object.assign({ bud: 5, grow: 0.07, gap: 9, hp: 650 }, l));   // 봇: 쉬움≈아무렇게나도 90% · 보통 · 어려움≈상성 잘 맞춰야 이김
+const W = 390, H = 600;
+let G = null, rnd = Math.random, LV = 1;
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------- 길 ----------
+const PATH = [[195, 585], [195, 520], [80, 470], [80, 390], [310, 330], [310, 250], [90, 190], [90, 120], [195, 70], [195, 30]];
+const SEG = []; let LEN = 0;
+for (let i = 1; i < PATH.length; i++) { const [x0, y0] = PATH[i - 1], [x1, y1] = PATH[i], l = Math.hypot(x1 - x0, y1 - y0); SEG.push({ x0, y0, x1, y1, l, s: LEN }); LEN += l; }
+function at(d) { d = Math.max(0, Math.min(LEN, d)); for (const s of SEG) if (d <= s.s + s.l) { const t = (d - s.s) / s.l; return [s.x0 + (s.x1 - s.x0) * t, s.y0 + (s.y1 - s.y0) * t, s]; } const s = SEG[SEG.length - 1]; return [s.x1, s.y1, s]; }
+
+// ---------- 판 ----------
+function reset(seed, lv) {
+  rnd = seed != null ? mulberry(seed) : Math.random; LV = lv ?? LV; const L = LEVELS[LV];
+  G = { t: 0, en: 5, enCap: 10, enRate: 1, hp: L.hp, hpMax: L.hp, units: [], fx: [], over: 0, cd: {}, sent: { tank: 0, swarm: 0, stealth: 0, rush: 0 }, mem: { tank: 0, swarm: 0, stealth: 0, rush: 0 }, hits: 0, L,
+    bases: [0.5, 0.7, 0.9].map((f, k) => ({ d: LEN * f, hp: (700 + k * 150) * CFG.base, max: (700 + k * 150) * CFG.base, side: k % 2 ? 1 : -1, next: null, tNext: 4 + k * 3, dps: 10, rng: 62 })) };
+  for (const b of G.bases) b.next = planWave(b);
+  return G;
+}
+function memW(a) { let w = 1; for (const v of VT) if (MEM_OF[v] === a) w += G.mem[v] * 0.35; return w; }
+function planWave(b) {   // 다음 물결(미리 보여 줌)
+  let bud = (G.L.bud + G.t * G.L.grow) * CFG.bud; const out = [];
+  const pickA = () => { const ws = AT.map(a => A[a].cost <= bud ? memW(a) : 0), tot = ws.reduce((x, y) => x + y, 0); if (!tot) return null; let r = rnd() * tot; for (let k = 0; k < AT.length; k++) { r -= ws[k]; if (r <= 0) return AT[k]; } return AT[AT.length - 1]; };
+  const main = pickA();   // 물결마다 주력 항체 하나(대부분) — 무엇이 오는지 보고 상성으로 받아치게
+  while (bud >= 2) { const a = rnd() < CFG.mono && A[main].cost <= bud ? main : pickA(); if (!a) break; out.push(a); bud -= A[a].cost; }
+  return out;
+}
+function spawnV(type) { const T = V[type]; for (let k = 0; k < T.cnt; k++) G.units.push({ side: 'v', type, d: -k * 9, hp: T.hp, max: T.hp, off: (rnd() - 0.5) * 14, hitT: 0 }); }
+function spawnA(type, d) { const T = A[type]; for (let k = 0; k < T.cnt; k++) G.units.push({ side: 'a', type, d: d + k * 8, hp: T.hp * CFG.a * G.L.a, max: T.hp * CFG.a * G.L.a, off: (rnd() - 0.5) * 14, hitT: 0 }); }
+function send(type) {
+  if (!G || G.over) return false; const T = V[type];
+  if ((G.cd[type] || 0) > G.t) { toast(`${T.n}: ${Math.ceil(G.cd[type] - G.t)}초 뒤에 다시`); return false; }
+  if (G.en < T.cost) { toast('에너지가 부족해요'); return false; }
+  G.en -= T.cost; G.cd[type] = G.t + T.cd; G.sent[type]++; G.mem[type] += 1; spawnV(type); return true;
+}
+const STAT = u => u.side === 'v' ? V[u.type] : A[u.type];
+function sees(a, v) { return v.type !== 'stealth' || a.type === 'fast'; }
+function mult(att, def) { const w = att.side === 'v' ? V_BEATS[att.type] === def.type : A_BEATS[att.type] === def.type, l = att.side === 'v' ? A_BEATS[def.type] === att.type : V_BEATS[def.type] === att.type; return w ? CFG.k : l ? CFG.kl : 1; }   // 이기는 상성 ×3, 지는 상성 ×0.4
+
+function step(dt) {
+  if (!G || G.over) return; G.t += dt; G.en = Math.min(G.enCap, G.en + G.enRate * dt);
+  for (const v of VT) G.mem[v] *= Math.pow(0.985, dt);   // 기억은 천천히 잊힘
+  // 기지: 물결 보내기 + 가까운 바이러스 공격
+  for (const b of G.bases) { if (b.hp <= 0) continue; b.tNext -= dt; if (b.tNext <= 0) { for (const a of b.next) spawnA(a, b.d + 6); b.next = planWave(b); b.tNext = G.L.gap; }
+    let tg = null, best = 1e9; for (const u of G.units) if (u.side === 'v' && u.hp > 0) { const dd = Math.abs(u.d - b.d); if (dd > b.rng) continue; const pri = (u.type === 'tank' ? -1000 : 0) + dd; if (pri < best) { best = pri; tg = u; } }
+    if (tg) { tg.hp -= b.dps * dt; tg.hitT = 0.1; } }
+  // 유닛
+  for (const u of G.units) { if (u.hp <= 0) continue; const S = STAT(u); let tg = null, best = 1e9;
+    if (u.side === 'v') {
+      if (u.type !== 'stealth') for (const e of G.units) if (e.side === 'a' && e.hp > 0) { const dd = e.d - u.d; if (dd < -S.r || dd > S.rng * CFG.seek) continue; const pri = dd - (V_BEATS[u.type] === e.type ? 500 : 0); if (dd > S.rng && V_BEATS[u.type] !== e.type) continue; if (pri < best) { best = pri; tg = e; } }   /* 상성 맞는 항체를 먼저 노림(조금 더 멀리서도) */
+      let base = null; if (!tg) for (const b of G.bases) if (b.hp > 0 && b.d - u.d <= S.rng + 8 && b.d - u.d > -12) { base = b; break; }
+      if (tg) { tg.hp -= S.dps * mult(u, tg) * dt; tg.hitT = 0.1; }
+      else if (base) { base.hp -= S.dps * (u.type === 'stealth' ? BASE_K : 1) * dt; base.hitT = 0.1; }
+      else { u.d += S.spd * dt; if (u.d >= LEN - 4 && G.bases.every(b => b.hp <= 0)) u.hp = 0; }
+    } else {
+      for (const e of G.units) if (e.side === 'v' && e.hp > 0 && sees(u, e)) { const dd = u.d - e.d; if (dd < -S.r || dd > S.rng) continue; const pri = (e.type === 'tank' ? -1000 : 0) + dd; if (pri < best) { best = pri; tg = e; } }
+      if (tg) { tg.hp -= S.dps * CFG.a * G.L.a * mult(u, tg) * dt; tg.hitT = 0.1; }
+      else { u.d -= S.spd * dt; if (u.d <= 0) { G.hp -= S.hit * (u.hp / S.hp + 0.5) / 1.5; u.hp = 0; G.hits++; G.fx.push({ t: 0.5, x: 195, y: 575, s: `-${Math.round(S.hit)}` }); } }
+    }
+    if (u.hitT > 0) u.hitT -= dt; }
+  for (const u of G.units) if (u.hp <= 0 && !u.dead) { u.dead = 1; const [x, y] = at(u.d); G.fx.push({ t: 0.35, x: x + u.off, y, pop: STAT(u).c }); }
+  G.units = G.units.filter(u => u.hp > 0); for (const f of G.fx) f.t -= dt; G.fx = G.fx.filter(f => f.t > 0);
+  for (const b of G.bases) if (b.hp <= 0 && !b.dead) { b.dead = 1; const [x, y] = at(b.d); G.fx.push({ t: 1.2, x, y: y - 20, s: '기지 파괴!' }); }
+  if (G.bases.every(b => b.hp <= 0)) G.over = 1; else if (G.hp <= 0) { G.hp = 0; G.over = -1; } else if (G.t >= 240) G.over = -2;
+}
+function hint() {   // 판 안 도움말: ① 우리 쪽으로 내려온 항체가 있으면 가장 위협적인 종류를 잡는 카드 ② 없으면 기지 공격 카드
+  const th = {}; for (const u of G.units) if (u.side === 'a' && u.d < LEN * 0.62) th[u.type] = (th[u.type] || 0) + u.hp * A[u.type].dps;
+  const top = Object.entries(th).sort((x, y) => y[1] - x[1])[0];
+  if (top) { const v = COUNTER_OF[top[0]]; return { type: v, why: `${A[top[0]].n} 막기` }; }
+  const vis = G.units.filter(u => u.side === 'v'); if (!vis.some(u => u.type === 'tank')) return { type: 'tank', why: '앞장설 방패' };
+  return { type: 'stealth', why: '기지 몰래 공격' };
+}
+window.SIM = { CFG, reset, step, send, get G() { return G; }, V, A, COUNTER_OF, MEM_OF, LEN, hint, LEVELS };
+
+// ---------- 화면 ----------
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'); let SC = 1, OX = 0, OY = 0;
+function fit() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; SC = Math.min(r.width / W, r.height / H) * dpr; OX = (cv.width - W * SC) / 2; OY = (cv.height - H * SC) / 2; }
+addEventListener('resize', fit);
+function drawVirus(x, y, u, S) { ctx.save(); ctx.translate(x, y); ctx.globalAlpha = u.type === 'stealth' ? 0.55 : 1; ctx.fillStyle = u.hitT > 0 ? '#fff' : S.c; const r = S.r;
+  if (u.type === 'rush') { ctx.beginPath(); ctx.ellipse(0, 0, r * 0.75, r * 1.2, 0, 0, 7); ctx.fill(); }
+  else { ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.strokeStyle = S.c; ctx.lineWidth = 2; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); ctx.lineTo(Math.cos(a) * (r + 4), Math.sin(a) * (r + 4)); ctx.stroke(); } }
+  if (u.type === 'tank') { ctx.fillStyle = '#ffffffaa'; ctx.beginPath(); ctx.arc(-4, -4, 4, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function drawAnti(x, y, u, S) { ctx.save(); ctx.translate(x, y); ctx.strokeStyle = u.hitT > 0 ? '#fff' : S.c; ctx.lineCap = 'round'; const r = S.r; ctx.lineWidth = Math.max(2.5, r * 0.35);
+  ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(0, r * 0.2); ctx.lineTo(-r * 0.8, r); ctx.moveTo(0, r * 0.2); ctx.lineTo(r * 0.8, r); ctx.stroke(); ctx.restore(); }
+function hpBar(x, y, w, f, c) { ctx.fillStyle = '#0005'; ctx.fillRect(x - w / 2, y, w, 3); ctx.fillStyle = c; ctx.fillRect(x - w / 2, y, w * Math.max(0, f), 3); }
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#F6D9D6'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(SC, 0, 0, SC, OX, OY);
+  ctx.fillStyle = '#F3C9C4'; for (let k = 0; k < 26; k++) { const x = (k * 97) % W, y = (k * 173) % H; ctx.beginPath(); ctx.arc(x, y, 18 + (k % 5) * 6, 0, 7); ctx.fill(); }
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = '#E8A9A6'; ctx.lineWidth = 46; ctx.beginPath(); PATH.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+  ctx.strokeStyle = '#FBE3E0'; ctx.lineWidth = 36; ctx.stroke();
+  // 끝: 장기 / 부화장
+  ctx.fillStyle = '#C04A6A'; ctx.beginPath(); ctx.arc(195, 26, 18, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '800 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('폐', 195, 30);
+  ctx.fillStyle = '#E6795A'; ctx.beginPath(); ctx.ellipse(195, 588, 30, 16, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText('부화장', 195, 592);
+  if (!G) return;
+  // 기지
+  for (const b of G.bases) { const [px, py, s] = at(b.d), nx = -(s.y1 - s.y0) / s.l, ny = (s.x1 - s.x0) / s.l, x = px + nx * 40 * b.side, y = py + ny * 40 * b.side;
+    ctx.strokeStyle = '#B080D060'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(px, py, b.rng, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    if (b.hp <= 0) { ctx.fillStyle = '#9A8A8A'; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.fill(); ctx.globalAlpha = 1; continue; }
+    ctx.fillStyle = b.hitT > 0 ? '#fff' : '#6A3FA0'; ctx.beginPath(); ctx.arc(x, y, 17, 0, 7); ctx.fill(); ctx.fillStyle = '#E8D8FF'; ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill(); if (b.hitT > 0) b.hitT -= 1 / 60;
+    hpBar(x, y + 21, 34, b.hp / b.max, '#B04ADF');
+    // 다음 물결 미리 보기
+    const c = {}; for (const a of b.next) c[a] = (c[a] || 0) + A[a].cnt; const items = Object.entries(c); const bx = x + (b.side > 0 ? 24 : -24 - items.length * 26), by = y - 14;
+    ctx.fillStyle = '#ffffffe0'; ctx.beginPath(); ctx.roundRect(bx - 3, by - 2, items.length * 26 + 4, 30, 7); ctx.fill();
+    items.forEach(([a, n], k) => { drawAnti(bx + 9 + k * 26, by + 10, { hitT: 0 }, Object.assign({}, A[a], { r: 6 })); ctx.fillStyle = '#3A2E25'; ctx.font = '800 9px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('×' + n, bx + 14 + k * 26, by + 24); });
+    ctx.fillStyle = '#6A3FA0'; ctx.font = '800 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(Math.ceil(b.tNext) + '초', x, y - 21); }
+  for (const u of G.units) { const S = STAT(u), [px, py, s] = at(u.d), nx = -(s.y1 - s.y0) / s.l, ny = (s.x1 - s.x0) / s.l, x = px + nx * u.off, y = py + ny * u.off;
+    if (u.side === 'v') drawVirus(x, y, u, S); else drawAnti(x, y, u, S); if (u.hp < u.max) hpBar(x, y - S.r - 6, S.r * 2 + 4, u.hp / u.max, u.side === 'v' ? '#2E8B3A' : '#C03A3A'); }
+  for (const f of G.fx) { if (f.pop) { ctx.strokeStyle = f.pop; ctx.globalAlpha = f.t / 0.35; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y, 14 - f.t * 30, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } else { ctx.fillStyle = '#C03A3A'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(f.s, f.x, f.y - (1 - f.t) * 16); } }
+}
+// ---------- UI ----------
+const $ = id => document.getElementById(id); let tT = 0;
+function toast(m) { if (window.__BOT) return; const t = $('toast'); t.textContent = m; t.style.opacity = 1; clearTimeout(tT); tT = setTimeout(() => t.style.opacity = 0, 1300); }
+$('enCells').innerHTML = Array.from({ length: 10 }, () => '<i></i>').join('');
+$('cards').innerHTML = VT.map(v => `<button class="card" data-v="${v}"><span class="ic">${V[v].i}</span><b>${V[v].n}</b><small>에너지 ${V[v].cost} · ${V[v].cd}초</small><span class="beat">${V_BEATS[v] ? A[V_BEATS[v]].n + '에 강함' : '기지에 ×3 · 숨어 감'}</span></button>`).join('');
+document.querySelectorAll('.card').forEach(b => b.onclick = () => { send(b.dataset.v); ui(); });
+function ui() { if (!G) return; const e = Math.floor(G.en); $('enCells').querySelectorAll('i').forEach((x, k) => x.classList.toggle('on', k < e)); $('enTxt').textContent = `${e}/10`;
+  $('hpBar').style.width = (G.hp / G.hpMax * 100) + '%'; $('hpBar').style.background = G.hp / G.hpMax < 0.35 ? '#D0342C' : '#2E8B3A'; $('hpTxt').textContent = Math.ceil(G.hp);
+  $('timeTxt').textContent = `${Math.floor(G.t / 60)}:${String(Math.floor(G.t % 60)).padStart(2, '0')}`; $('baseTxt').textContent = `${G.bases.filter(b => b.hp > 0).length}/3 남음`;
+  const top = VT.slice().sort((a, b) => G.mem[b] - G.mem[a])[0]; $('mem').innerHTML = G.mem[top] > 1.5 ? `면역 기억: <b>${V[top].n}</b>을 배우는 중 → <b>${A[MEM_OF[top]].n}</b> 늘어남` : '면역 기억: 아직 없음';
+  const h = hint();
+  document.querySelectorAll('.card').forEach(b => { const v = b.dataset.v, cd = (G.cd[v] || 0) - G.t; b.classList.toggle('off', cd > 0 || G.en < V[v].cost); let c = b.querySelector('.cd'); if (cd > 0) { if (!c) { c = document.createElement('span'); c.className = 'cd'; b.appendChild(c); } c.textContent = Math.ceil(cd) + '초'; } else if (c) c.remove();
+    let tp = b.querySelector('.tip'); const on = h && h.type === v; b.classList.toggle('hint', !!on); if (on) { if (!tp) { tp = document.createElement('span'); tp.className = 'tip'; b.appendChild(tp); } tp.textContent = h.why; } else if (tp) tp.remove(); }); }
+function overlay(html) { $('ov').innerHTML = html; $('ov').style.display = html ? 'flex' : 'none'; }
+function startScreen() { overlay(`<h1>바이러스 vs 항체</h1><p>아래 <b>부화장</b>에서 바이러스를 올려 보내 위쪽 <b>림프 기지 3곳</b>을 모두 부수면 이겨요.<br>기지에서는 <b>항체</b>가 내려와요. 부화장까지 오면 체력이 깎여요.</p>
+  <table class="tbl"><tr><td>🐜 떼</td><td>🟣 큰 항체에 강함 · 🔵 빠른 항체에 약함</td></tr><tr><td>⚡ 돌격</td><td>🟡 무리 항체에 강함 · 🟣 큰 항체에 약함</td></tr><tr><td>🛡 방패</td><td>🔵 빠른 항체에 강함 · 🟡 무리 항체에 약함<br>항체가 방패부터 때려요</td></tr><tr><td>👻 숨기</td><td>큰·무리 항체는 못 봐요 · 🔵 빠른 항체만 찾아요<br>기지에 ×3</td></tr></table>
+  <p>바이러스는 <b>자기가 이기는 항체를 먼저</b> 찾아가 싸워요.<br>기지 옆에 <b>다음 물결</b>과 남은 초가 보여요. 미리 상성 카드를 준비하세요.<br><b>면역 기억</b>: 한 타입만 계속 내면 몸이 배워서 그걸 잡는 항체가 늘어나요.</p>
+  <div class="lv">${LEVELS.map((l, k) => `<button data-lv="${k}" class="${k === LV ? 'on' : ''}">${l.n}</button>`).join('')}</div><button id="go">시작</button>`);
+  document.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { LV = +b.dataset.lv; startScreen(); }); $('go').onclick = () => { reset(null, LV); overlay(''); playing = true; }; }
+function endScreen() { const win = G.over > 0, star = win ? (G.hp / G.hpMax > 0.7 ? 3 : G.hp / G.hpMax > 0.35 ? 2 : 1) : 0;
+  overlay(`<h1>${win ? '감염 성공!' : G.over === -2 ? '시간 초과' : '부화장이 무너졌어요'}</h1><p style="font-size:26px">${'★'.repeat(star)}${'☆'.repeat(3 - star)}</p><p>시간 ${Math.floor(G.t)}초 · 부화장 체력 ${Math.ceil(G.hp)}/${G.hpMax}<br>낸 카드: ${VT.map(v => `${V[v].i}${G.sent[v]}`).join(' ')}</p><button id="again">다시 하기</button>`);
+  $('again').onclick = () => startScreen(); }
+let last = 0, shown = false, playing = false;
+function loop(ts) { const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts; if (playing && G && !G.over) { step(dt); shown = false; } if (playing && G && G.over && !shown) { shown = true; playing = false; endScreen(); } draw(); ui(); requestAnimationFrame(loop); }
+fit(); reset(1, LV); startScreen(); requestAnimationFrame(loop);
+</script></body></html>
