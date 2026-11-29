@@ -335,7 +335,7 @@
   .modeBtn { font-size: 11.5px; font-weight: 800; padding: 6px 9px; border-radius: 20px; color: #9fe8ff; }
   #domTag { color: #b9f27a; } #alertTag { color: #ffb4a8; border-color: #c23a3f; }
   #bottom.ta { height: calc(124px + env(safe-area-inset-bottom, 0px) + var(--padB, 0px)); }
-  #bottom.ta.four { height: calc(146px + env(safe-area-inset-bottom, 0px) + var(--padB, 0px)); } #bottom.four .ph { display: none; } #bottom.four #deploy { padding-bottom: 0; }   /* 11/26: 4장 출격 버튼이 화면 밖으로 11px 나가던 것 */ #bottom.ta #skills { display: none; } #bottom.ta ~ #outChooser, .taOut { bottom: 130px !important; }
+  #bottom.ta.four { height: calc(172px + env(safe-area-inset-bottom, 0px) + var(--padB, 0px)); } #bottom.four .ph { display: none; } #bottom.four #deploy { padding-bottom: 0; }   /* 11/26: 4장 출격 버튼이 화면 밖으로 11px 나가던 것 */ #bottom.ta #skills { display: none; } #bottom.ta ~ #outChooser, .taOut { bottom: 130px !important; }
   .dp.v { flex-direction: column; justify-content: center; height: 76px; gap: 1px; padding: 3px 2px; text-align: center; }
   .dp.v img { height: 30px; } .dp.v div b { font-size: 10px; } .dp.v small { font-size: 9px; } .dp.v em { font-style: normal; font-size: 8.5px; color: #9fe8ff; white-space: nowrap; }
   .dp.v.skReady em { color: #9fff6a; }
@@ -848,6 +848,16 @@ img.legend { animation: legGlow 3s linear infinite; }
   #f4Res .rfold span { flex: 1; text-align: left; letter-spacing: .5px; } #f4Res .rfold em { font-style: normal; font-size: 11px; font-weight: 800; color: #C2410C; } #f4Res .rfold small { font-size: 11px; color: #8A7A6A; }
   #f4Res .rdot { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #E0453A; }
   #f4Res .rclose { margin-left: auto; border: 0; background: #F3EEE6; border-radius: 8px; font-size: 11px; padding: 2px 8px; color: #6A5A4A; }
+  #fourPlan { flex-basis: 100%; display: flex; align-items: center; gap: 3px; margin: 0 2px 3px; font-size: 12px; color: #ffd6f0; background: #2a1430e6; border-radius: 12px; padding: 3px 6px; } #fourPlan b { margin-right: 3px; font-weight: 800; }
+  #fourPlan i { font-style: normal; width: 24px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: #ffffff14; font-size: 14px; } #fourPlan i.on { background: #ffd34a; box-shadow: 0 0 0 2px #fff8; } #fourPlan em { font-style: normal; opacity: .5; }
+  #fourPlan button { margin-left: auto; height: 22px; padding: 0 9px; border-radius: 11px; border: 1.5px solid #7fe05a; background: #1f3a1a; color: #c8ffb0; font: 12px Jua, sans-serif; }
+  #f4Plan { margin: 4px 0; } #f4Plan .rfold { width: 100%; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #EADFCF; border-radius: 12px; padding: 7px 10px; font-size: 12.5px; color: #3A2E25; }
+  #f4Plan .rfold span { flex: 1; text-align: left; letter-spacing: 1px; } #f4Plan .rfold em { font-style: normal; font-size: 11px; font-weight: 800; color: #2E8B3A; } #f4Plan .rfold small { font-size: 11px; color: #8A7A6A; }
+  #f4Plan .pbox { background: #fff; border: 1px solid #EADFCF; border-radius: 14px; padding: 8px 10px; } #f4Plan .ph { display: flex; align-items: baseline; gap: 6px; font-weight: 800; font-size: 13px; } #f4Plan .ph small { font-weight: 600; font-size: 11px; color: #8A7A6A; }
+  #f4Plan .chips { display: flex; gap: 4px; margin: 7px 0; align-items: center; } #f4Plan .chips button { flex: 1; height: 44px; border-radius: 10px; border: 1.5px solid #E3D6C2; background: #FBF6EE; font-size: 18px; line-height: 1; padding: 0; }
+  #f4Plan .chips button small { display: block; font-size: 9.5px; color: #6A5A4A; margin-top: 2px; } #f4Plan .chips button.empty { color: #CFC4B5; font-size: 13px; }
+  #f4Plan .pbtns { display: flex; gap: 6px; } #f4Plan .pbtns button { flex: 1; height: 32px; border-radius: 10px; border: 1px solid #E3D6C2; background: #F3EEE6; font-size: 12px; font-weight: 800; color: #3A2E25; } #f4Plan .pbtns button.go { background: #FFD34A; border-color: #E0B020; }
+  #f4Plan .pnote { font-size: 10.5px; color: #8A7A6A; margin-top: 5px; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -2811,7 +2821,17 @@ function cardFit(g, org) {   // ★ 카드에 보이는 기관 적합성: 맞는
   return `<small class="fmFit">${home}${role}</small>`; }
 const FOUR_FAM = ['💥', '🎯', '🕸', '🔦'];
 function fourDeck() { const seen = {}; return slotGenes().slice(0, 4).filter(g => { if (!g || STRAINS[g.strain].hero || isComp(g)) return false; const T = coreType(g.strain); if ((seen[T] || 0) >= FOUR_MAXT) return false; seen[T] = (seen[T] || 0) + 1; return true; }); }
-const FOUR_MAXT = 2;   // ★ 11/29 D: 같은 타입은 2장까지(쿨타임이 따로 돌아서 2장이면 그 타입을 더 자주 냄)
+const FOUR_MAXT = 2, PLAN_N = 6;
+/* ★ 11/29 D: 공격 순서(작전)를 미리 정해 두기 — 판 안에서 에너지·쿨타임이 되면 순서대로 자동 출격, 손으로 끼어들기 가능 */
+function f4PlanRec(org, types) { const o = ORGANS.find(x => x.id === org), c = {}; for (const [k, n] of Object.entries((o || {}).w || {})) { const f = TW_FAM[k]; if (f) c[f] = (c[f] || 0) + n; }
+  const ws = Object.entries(c).sort((a, b) => b[1] - a[1]).map(([f]) => F4_WEAK[f]).filter(T => T && T !== 'tank'), W1 = ws[0] || 'swarm', W2 = ws.find(T => T !== W1) || 'rush';
+  const has = T => types.includes(T), alt = T => has(T) ? T : types.find(x => x !== 'tank' && x !== W1) || types.find(x => x !== 'tank') || types[0];
+  return ['tank', W1, W2, 'tank', W1, 'rush'].map(T => has(T) ? T : alt(T)).filter(Boolean).slice(0, PLAN_N); }
+const planOf = types => { const p = (save.plan4 || []).filter(T => types.includes(T)); return p.length ? p : f4PlanRec(save.sel || 'nose', types); };
+function fourPlanTick() { const R = run; if (!R || !R.four || !R.plan4 || !R.plan4.length || R.planOff || window.__NOPLAN || R.over) return;
+  const L = R.plan4.length;   // 차례 카드가 쿨타임이면 다음 칸으로(멈추지 않음), 에너지가 모자라면 모일 때까지 기다림
+  for (let k = 0; k < L; k++) { const at = (R.planI + k) % L, T = R.plan4[at], i = fourIdx(T); if (i < 0) continue;
+    if ((R.en || 0) < FOUR.cost[T]) return; if (fourSend(i)) { R.planI = at + 1; R.planN = (R.planN || 0) + 1; } return; } }   // ★ 11/29 D: 같은 타입은 2장까지(쿨타임이 따로 돌아서 2장이면 그 타입을 더 자주 냄)
 const fourIdx = T => { const R = run; if (!R) return -1; let b = -1; R.groups.forEach((g, i) => { if (coreType(g.strain) === T && R.time >= (g.cdU || 0) && (b < 0 || (FOUR_CS[g.strain] || {}).hp > (FOUR_CS[R.groups[b].strain] || {}).hp)) b = i; }); return b; };   // 그 타입 중 쿨타임 끝난 더 센 카드   // ★ 칸에 꽂은 카드만(빈 칸 채우기·본체 자리 없음)
 function fourVs(T) {   // ★ 이 타입이 강한/약한 탑 (판 안·연구소에 보여 주기)
   const good = [], bad = []; for (const f of ['💥', '🎯', '🕸']) { const v = (FOUR.dmg[f] || {})[T] ?? 1; if (v < 1) good.push(f); else if (v > 1) bad.push(f); }
@@ -3919,7 +3939,7 @@ function startRun() {
   const skillGenes = TA() ? [...new Map(cards.map(g => [g.strain, g])).values()] : strains.map(s => genes.filter(g => g.strain === s).sort((a, b) => b.star - a.star)[0]);
   const hid = save.heroSel && heroOf(save.heroSel).own ? save.heroSel : 'zero', heroGene = newGene(hid, 1); uid--;
   if (unlocked('hero')) skillGenes.unshift(heroGene);
-  run = { rs4, st, towers, plan, queue, groups, w, combo: { s: null, n: 0, t: -9, best: 0 }, hero: { id: hid, gene: heroGene, out: false }, units: [], shots: [], fx: [], texts: [], rings: [], outposts: [], outLeft: unlocked('out') ? RULES.outposts : 0,
+  run = { plan4: four ? planOf([...new Set(groups.map(g => coreType(g.strain)))]) : null, planI: 0, planOff: four ? save.planAuto === false : true, rs4, st, towers, plan, queue, groups, w, combo: { s: null, n: 0, t: -9, best: 0 }, hero: { id: hid, gene: heroGene, out: false }, units: [], shots: [], fx: [], texts: [], rings: [], outposts: [], outLeft: unlocked('out') ? RULES.outposts : 0,
           time: 0, spawnT: 0, spawnRate: 10, infected: 0, infAmt: 0, infBy: {}, infCnt: {}, dominant: null, alert: 0, over: false, cleared: false,
           sb: Object.fromEntries(Object.keys(STRAINS).map(k => [k, { shieldMul: 1, spdMul: 1 }])), mono: strains.length === 1,
           cds: Object.fromEntries([...strains, ...skillGenes.map(g => g.strain), hid].map(s => [s, 3])), single: TA(), cards, bodyStrain: cards[0].strain, skillGenes, genes, total: groups.reduce((a, g) => a + g.total, 0), antiviral: [0.45, 0.8], av: null };
@@ -4213,7 +4233,7 @@ function update(dt) {
   if (!run || run.over || paused) return;
   stepJuice(dt); tutTick();
   if (stealthOn()) return stepStealth(dt);
-  if (run.four && nestOn()) { run.en = Math.min(FOUR.cap, (run.en || 0) + FOUR.rate * dt); if (run.nest) for (const k in run.nest) run.nest[k] = 0; for (const gr of run.groups) gr.charge = 0; }
+  if (run.four && nestOn()) { run.en = Math.min(FOUR.cap, (run.en || 0) + FOUR.rate * dt); if (run.nest) for (const k in run.nest) run.nest[k] = 0; for (const gr of run.groups) gr.charge = 0; fourPlanTick(); }
   const R = run; R.time += dt;
   for (const k in R.cds) R.cds[k] = Math.max(0, R.cds[k] - dt); autoSkills(dt);
   R.stunT = Math.max(0, (R.stunT || 0) - dt); R.stormT = Math.max(0, (R.stormT || 0) - dt); R.missT = Math.max(0, (R.missT || 0) - dt); R.frzT = Math.max(0, (R.frzT || 0) - dt);
@@ -5138,6 +5158,16 @@ const ui = {
       + T('덱 힘', d.length ? fmt(S.pw) : '-', dl('pw'))
       + T(`${ORG_SHORT[org]} 맞음 ${nf}/${nOpen}장`, `힘 +${pc(S.pw, S.pw0)}%`, '', nf ? 'ok' : 'warn')
       + T(`방패 · ${CTYPE[FOUR_PARTNER[org]].n}(짝꿍)`, tank && pt ? '둘 다 있음' : !tank && !pt ? '둘 다 없음' : !tank ? '방패 없음' : CTYPE[FOUR_PARTNER[org]].n + ' 없음', '', tank && pt ? 'ok' : 'warn');
+    { let pp = $('f4Plan'); if (!pp) { pp = document.createElement('div'); pp.id = 'f4Plan'; $('labNums').closest('.labHead').insertAdjacentElement('afterend', pp); }   /* ★ 11/29 작전 순서 */
+      const tps = [...new Set(d.map(g => coreType(g.strain)))], cur = tps.length ? planOf(tps) : [], custom = (save.plan4 || []).some(T => tps.includes(T)), auto = save.planAuto !== false, onm = o ? ORG_SHORT[o.id] : '';
+      if (!ui._planOpen) { pp.innerHTML = `<button class="rfold" id="planOpen"><b>작전 순서</b><span>${cur.map(T => CTYPE[T].i).join('›') || '덱을 먼저 짜요'}</span><em>${auto ? '자동 출격' : '자동 꺼짐'}${custom ? '' : ' · 추천'}</em><small>바꾸기 ▾</small></button>`; $('planOpen').onclick = () => { ui._planOpen = true; ui.fourLabHead(); }; }
+      else { const base = () => { const P = (custom ? save.plan4 : cur).slice(0, PLAN_N); while (P.length < PLAN_N) P.push(''); return P; }, P = base();
+        pp.innerHTML = `<div class="pbox"><div class="ph">작전 순서 <small>판에서 이 순서대로 자동 출격 · 끝나면 처음부터</small></div><div class="chips">${P.map((T, k) => `<button data-pk="${k}" class="${T && tps.includes(T) ? '' : 'empty'}">${T && tps.includes(T) ? CTYPE[T].i + `<small>${k + 1}. ${CTYPE[T].n}</small>` : `+<small>${k + 1}</small>`}</button>`).join('')}</div>`
+          + `<div class="pbtns"><button class="go" id="planRec">★ 추천 작전</button><button id="planAuto">${auto ? '자동 켬 ✓' : '자동 꺼짐'}</button><button id="planClose">접기 ▴</button></div><div class="pnote">칸을 누를 때마다 덱에 있는 타입 → 빈칸으로 바뀌어요.${o ? ` 다음 판 <b>${onm}</b>은 ${organTowerTxt(o)} 탑이 많아요.` : ''} 판에서도 카드를 직접 눌러 끼어들 수 있어요.</div></div>`;
+        pp.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const k = +b.dataset.pk, opts = [...tps, ''], P2 = base(); P2[k] = opts[(opts.indexOf(P2[k]) + 1) % opts.length]; save.plan4 = P2; persist(); sfx('tap'); ui.fourLabHead(); });
+        $('planRec').onclick = () => { save.plan4 = o ? f4PlanRec(o.id, tps) : cur; persist(); toast('추천 작전으로 바꿨어요'); ui.fourLabHead(); };
+        $('planAuto').onclick = () => { save.planAuto = !auto; persist(); ui.fourLabHead(); };
+        $('planClose').onclick = () => { ui._planOpen = false; ui.fourLabHead(); }; } }
     { let rp = $('f4Res'); if (!rp) { rp = document.createElement('div'); rp.id = 'f4Res'; $('labNums').closest('.labHead').insertAdjacentElement('afterend', rp); }   /* ★ 11/28: 타입 연구 */
       const wk = o ? fourWeakTop(o) : null, Lc = Math.max(1, L), nm = T => CTYPE[T].n, ga = T => josaGa(CTYPE[T].n);
       const open = !!ui._resOpen, sum = ['tank', 'swarm', 'stealth', 'rush'].map(T => `${CTYPE[T].i}${resN(T)}`).join(' '), can = ['tank', 'swarm', 'stealth', 'rush'].some(T => resN(T) < Lc && (save.dna || 0) >= resCost(resN(T)));
@@ -5684,13 +5714,14 @@ const ui = {
       $('dpAtk').onclick = () => stealthEnd('', true); tutHi(); return; }
     if (run.four && nestOn()) { const G = run.groups; $('deploy').style.flexWrap = 'wrap';   // ★ 4장 출격: 에너지 + 카드 4장
       const sBtn = 'flex:0 0 auto;height:30px;padding:0 9px;border-radius:15px;border:1.5px solid #ffffff40;background:#2a1430;color:#fff;font:13px Jua,sans-serif;display:flex;align-items:center;gap:3px;position:relative;overflow:hidden';
-      $('deploy').innerHTML = `<div id="fourEn" style="flex-basis:100%;display:flex;align-items:center;gap:5px;color:#ffd6f0;font-size:12px;margin:0 2px 3px">🧬<div style="flex:1;display:flex;gap:2px">${Array.from({ length: FOUR.cap }, () => '<i style="flex:1;height:8px;border-radius:3px;background:#ffffff1a"></i>').join('')}</div><b>0/${FOUR.cap}</b>`
+      const P4 = run.plan4 || []; $('deploy').innerHTML = (P4.length ? `<div id="fourPlan"><b>작전</b>${P4.map((T, k) => `<i data-k="${k}">${CTYPE[T].i}</i>`).join('<em>›</em>')}<button id="planTog">${run.planOff ? '자동 꺼짐' : '자동 ▶'}</button></div>` : '') + `<div id="fourEn" style="flex-basis:100%;display:flex;align-items:center;gap:5px;color:#ffd6f0;font-size:12px;margin:0 2px 3px">🧬<div style="flex:1;display:flex;gap:2px">${Array.from({ length: FOUR.cap }, () => '<i style="flex:1;height:8px;border-radius:3px;background:#ffffff1a"></i>').join('')}</div><b>0/${FOUR.cap}</b>`
         + `<button id="dpHide" aria-label="숨기" style="${sBtn}">🫥 <span>숨기</span><i style="position:absolute;left:0;bottom:0;height:3px;background:#9fd0ff;width:100%"></i></button>`
         + `<button id="fourBurst" aria-label="대분출" style="${sBtn};border-color:#ff8fd0">💥 대분출</button></div>`
         + G.map((g, i) => { const T = coreType(g.strain), C = CTYPE[T]; return `<button class="dp v fourB" data-f="${i}" style="position:relative">${pimg(g.gene)}<div><b style="font-size:13px;white-space:nowrap">${C.i} ${C.n}</b><small style="white-space:nowrap">에너지 ${FOUR.cost[T]} · ${fourCd(T)}초</small></div><span class="fCd" hidden></span><span class="fRec" hidden style="position:absolute;top:3px;left:50%;transform:translateX(-50%);z-index:3;background:#ffd27a;color:#2a1a00;font-size:10px;padding:1px 5px;border-radius:7px;white-space:nowrap">👍 추천 · 반값</span></button>`; }).join('');
       $('dpHide').onclick = () => { hideTap(); ui.tickDeploy(); }; $('bottom').classList.add('four');
       $('deploy').querySelectorAll('.fourB').forEach(b => b.onclick = () => { fourSend(+b.dataset.f); ui.tickDeploy(); });
       $('fourBurst').onclick = () => { if (!fourBurst()) toast('에너지가 가득 차야 해요'); ui.tickDeploy(); };
+      if ($('planTog')) $('planTog').onclick = () => { run.planOff = !run.planOff; save.planAuto = !run.planOff; persist(); $('planTog').textContent = run.planOff ? '자동 꺼짐' : '자동 ▶'; toast(run.planOff ? '작전 자동 출격을 껐어요 — 카드를 직접 눌러요' : '작전 순서대로 자동 출격해요'); };
       return; }
     $('deploy').style.flexWrap = '';
     if (run.ta && B3 && nestOn()) { const al = run.skillGenes.filter(g => !STRAINS[g.strain].hero), sk = al.filter(g => activeSkills().includes(g.strain)), cs = coreStrain(), lead = (cs && al.find(g => g.strain === cs)) || sk[0];
@@ -5763,7 +5794,7 @@ const ui = {
         hb.querySelector('span').textContent = H.st === 'ready' ? (now ? '지금 숨기!' : '숨기') : H.st === 'hid' ? `숨음 ${H.t.toFixed(1)}` : H.st === 'up' ? '나오는 중' : `${Math.ceil(H.t)}초`;
         hb.style.borderColor = H.st === 'ready' && now ? '#ffd27a' : H.st === 'hid' ? '#9fd0ff' : '#ffffff40'; hb.style.opacity = H.st === 'ready' || H.st === 'hid' ? 1 : 0.5;
         hb.querySelector('i').style.width = (H.st === 'hid' ? H.t / (HIDE.max + (teamRole().tank || 0)) : H.st === 'cd' ? 1 - H.t / HIDE.cd : H.st === 'ready' ? 1 : 0) * 100 + '%'; } }
-      const recI = rec ? fourIdx(rec) : -1; $('deploy').querySelectorAll('.fourB').forEach((b, i) => { const T = types[i], on = i === recI, cdl = (run.groups[i].cdU || 0) - run.time, cb = b.querySelector('.fCd'); if (cb) { cb.hidden = cdl <= 0; cb.textContent = cdl > 0 ? Math.ceil(cdl) + '초' : ''; } b.style.opacity = e >= FOUR.cost[T] && cdl <= 0 ? 1 : 0.45; b.querySelector('.fRec').hidden = !on; b.style.borderColor = on ? '#ffd27a' : ''; });
+      const recI = rec ? fourIdx(rec) : -1; { const pl = $('fourPlan'); if (pl && run.plan4) { const cur = run.planI % run.plan4.length; pl.querySelectorAll('i').forEach((x, k) => x.classList.toggle('on', k === cur && !run.planOff)); } } $('deploy').querySelectorAll('.fourB').forEach((b, i) => { const T = types[i], on = i === recI, cdl = (run.groups[i].cdU || 0) - run.time, cb = b.querySelector('.fCd'); if (cb) { cb.hidden = cdl <= 0; cb.textContent = cdl > 0 ? Math.ceil(cdl) + '초' : ''; } b.style.opacity = e >= FOUR.cost[T] && cdl <= 0 ? 1 : 0.45; b.querySelector('.fRec').hidden = !on; b.style.borderColor = on ? '#ffd27a' : ''; });
       let tip = $('fourTip'); if (!tip) { tip = Object.assign(document.createElement('div'), { id: 'fourTip' }); tip.style.cssText = 'position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:30;background:rgba(16,8,10,.88);border:1.5px solid #ffd27a;color:#fff;font:13px Jua,sans-serif;padding:4px 10px;border-radius:999px;white-space:nowrap;pointer-events:none'; $('stage').appendChild(tip); }
       const ic = Object.entries(c).sort((a, b) => b[1] - a[1]).map(([f, n]) => f.repeat(Math.min(3, n))).join(''); tip.hidden = false;
       tip.innerHTML = `${ic ? ic + ' · ' : ''}${why} <b style="color:#ffd27a">${rec ? CTYPE[rec].i : ''}</b>`; }
@@ -6494,7 +6525,7 @@ loadAssets().then(() => { buildHybridImgs(); buildLegendImgs(); buildNewImgs(); 
   if (save.heroBack) { const n = save.heroBack; delete save.heroBack; persist(); setTimeout(() => toast(`슈퍼바이러스가 '본체 강화'로 바뀌어 DNA ${n}을 돌려드렸어요`), 2500); }
   requestAnimationFrame(frame); $('inGo').textContent = save.introSeen ? '▶ 이어하기' : '▶ 감염 시작'; requestAnimationFrame(introLoop); });
 </script>
-<div id="verTag" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:rgba(255,255,255,.35);z-index:9999;pointer-events:none">v1129-1801</div><script>
+<div id="verTag" style="position:fixed;right:4px;bottom:2px;font-size:9px;color:rgba(255,255,255,.35);z-index:9999;pointer-events:none">v1129-1942</div><script>
 /* ★ 삼성 인터넷 다크 모드 안내: 삼성 인터넷은 다크 모드에서 사이트 색을 억지로 바꾸고, 사이트 쪽에서 끌 방법이 없음 (삼성 공식 답변)
    → 처음 한 번 알려주고, 크롬으로 바로 열기 + 삼성 인터넷 설정 방법을 보여준다 */
 (function () { try {
@@ -6518,7 +6549,7 @@ loadAssets().then(() => { buildHybridImgs(); buildLegendImgs(); buildNewImgs(); 
 (function(){ const upd = () => { try { const e = document.getElementById('hubCoreLv'); if (e && typeof coreL === 'function') { const t = 'Lv ' + coreL(); if (e.textContent !== t) e.textContent = t; } } catch (x) {} }; setInterval(upd, 400); document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#hubCore') && typeof ui !== 'undefined') ui.coreModal(); }); })();</script>
 <script>
 /* ★ 버전 · 새 버전 확인 · 익명 통계 */
-const GAME_VER = 'v1129-1801';
+const GAME_VER = 'v1129-1942';
 (function () { const t = document.getElementById('verTag'); if (t) t.textContent = GAME_VER; })();
 
 /* 1) 옛 버전이 계속 열리는 것 막기
